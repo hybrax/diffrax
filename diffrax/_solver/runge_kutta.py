@@ -312,7 +312,10 @@ def _filter_stop_gradient(x):
 
 
 def _is_jaxpr(x):
-    return isinstance(x, (jex.core.Jaxpr, jex.core.ClosedJaxpr))
+    # Since jax 0.12, `ClosedJaxpr` is an alias of `Jaxpr` that pyright does
+    # not see as exported.
+    closed_jaxpr = jex.core.ClosedJaxpr  # pyright: ignore[reportPrivateImportUsage]
+    return isinstance(x, (jex.core.Jaxpr, closed_jaxpr))
 
 
 def _filter_maybe_cond(pred, branch, value):

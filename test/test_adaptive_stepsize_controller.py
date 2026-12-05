@@ -38,8 +38,8 @@ def test_step_ts(backwards):
         stepsize_controller=stepsize_controller,
         saveat=saveat,
     )
-    assert 3 in cast(Array, sol.ts)
-    assert 4 in cast(Array, sol.ts)
+    assert 3 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
+    assert 4 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
 
 
 @pytest.mark.parametrize("backwards", [False, True])
@@ -84,8 +84,8 @@ def test_jump_ts(backwards):
     assert sol.result == diffrax.RESULTS.successful
     sol = run(jump_ts=[7.5], step_ts=[3.5, 8])
     assert sol.result == diffrax.RESULTS.successful
-    assert 3.5 in cast(Array, sol.ts)
-    assert 8 in cast(Array, sol.ts)
+    assert 3.5 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
+    assert 8 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
 
 
 @pytest.mark.parametrize("backwards", [False, True])
@@ -151,8 +151,8 @@ def test_revisit_steps(backwards):
         i = jnp.searchsorted(ts, t)
         assert ts[i] == t
 
-    assert 3 in cast(Array, sol.ts)
-    assert 4 in cast(Array, sol.ts)
+    assert 3 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
+    assert 4 in cast(Array, sol.ts)  # pyright: ignore[reportOperatorIssue]
 
     # Check that at the end of the run, the rejected stack is empty,
     # i.e. rejected_index == store_rejected_steps
