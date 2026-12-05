@@ -480,6 +480,29 @@ def test_save_jump_gap_carries_state_and_requested_time():
     assert saved_values[4] == carried_value
 
 
+def test_save_ts_with_float64_interpolation_of_float32_state():
+    # KenCarp's interpolation uses float64 coefficients, so with x64 enabled and
+    # standard dtype promotion it returns float64 for a float32 state. Saving
+    # requested times must still work.
+    ts = jnp.array([0.25, 0.75], dtype=jnp.float32)
+    with jax.numpy_dtype_promotion("standard"):
+        sol = diffrax.diffeqsolve(
+            diffrax.MultiTerm(
+                diffrax.ODETerm(lambda t, y, args: jnp.zeros_like(y)),
+                diffrax.ODETerm(lambda t, y, args: -y),
+            ),
+            diffrax.KenCarp3(),
+            t0=jnp.float32(0.0),
+            t1=jnp.float32(1.0),
+            dt0=jnp.float32(0.125),
+            y0=jnp.float32(1.0),
+            stepsize_controller=diffrax.PIDController(rtol=1e-5, atol=1e-7),
+            saveat=diffrax.SaveAt(ts=ts, fn=lambda t, y, args: y.astype(jnp.float64)),
+        )
+    assert sol.ys is not None
+    assert tree_allclose(sol.ys, jnp.exp(-ts.astype(jnp.float64)), rtol=1e-4)
+
+
 # https://github.com/patrick-kidger/diffrax/issues/756
 # In float32 with a large t1, the 100-ULP clip window is wide enough to contain
 # the PID controller's desired step. If tprev sits just outside the clip window

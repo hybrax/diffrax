@@ -464,11 +464,16 @@ def loop(
             def _body_fun(_save_state):
                 _t = ts[_save_state.saveat_ts_index]
                 # A jump controller advances tprev beyond the step endpoint while
-                # carrying y unchanged. Save that state for times in the gap.
+                # carrying y unchanged. Save that state for times in the gap. The
+                # interpolation can have a different dtype than y (KenCarp's float64
+                # coefficients with a float32 y), so cast y to match it.
+                interp_struct = jax.eval_shape(interpolator.evaluate, _t)
                 _y = lax.cond(
                     _t <= state.tnext,
                     lambda: interpolator.evaluate(_t),
-                    lambda: y,
+                    lambda: jtu.tree_map(
+                        lambda _s, _y0: _y0.astype(_s.dtype), interp_struct, y
+                    ),
                 )
                 _ts = _save_state.ts.at[_save_state.save_index].set(_t)
                 _ys = jtu.tree_map(
